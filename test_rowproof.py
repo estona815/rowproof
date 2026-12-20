@@ -49,6 +49,19 @@ class Tests(unittest.TestCase):
         self.assertEqual(r["X,\nY"]["system"][0]["lines"],[2,3])
         self.assertEqual(r["Z"]["physical"][0]["lines"],[4,4])
 
+    def test_ambiguous_boundaries(self):
+        for broken in ['A"B,2', 'A\x00B,3', '"A"x,2', 'B,1"2']:
+            s = 'B,1\n' + broken
+            result = self.check(s, s, 2)
+            self.assertEqual(result["B"]["state"], "hold")
+            self.assertNotIn("delta", result["B"])
+
+    def test_escaped_quotes(self):
+        s = '"A""B","12"\r\n"C,\r\n""D""",4'
+        result = self.check(s, s, 0)
+        self.assertEqual(result['A"B']['delta'], '0')
+        self.assertEqual(result['C,\r\n"D"']['system'][0]['lines'], [3,4])
+
     def test_scale(self):
         s="".join(f"{i},1\n" for i in range(20000))
         self.assertEqual(len(self.check(s,s,0)),20000)

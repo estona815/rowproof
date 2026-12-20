@@ -20,6 +20,8 @@ Run the source directly with the same arguments as the build. The build is a zip
 
 ## Contract
 
+Try putting the same broken row `A"B,2` in both files. Python's strict CSV reader can treat the bare quote as part of the SKU, so both copies look correct. RowProof rejects bare quotes and NUL bytes before reconciliation. The valid spelling `"A""B",2` still works. A malformed record could conceal another occurrence of a previously matched SKU, so all earlier matches are held as well.
+
 UTF-8 with optional BOM, literal sku,quantity header, Python csv.reader strict Excel dialect. SKU identity preserves spaces, case, newlines and leading zeros. Whitespace-only or absent keys cause line errors and are skipped. Counts are 1–100 ASCII digits. JSON represents quantities and signed physical minus system deltas as strings to avoid precision loss. Lines are inclusive physical ranges. Exit 0 means agreement, 1 differences or one-sided keys, 2 invalid input or ambiguity. Two header-only files agree.
 
 A parser failure could hide a later duplicate. All observed keys then go on hold. Complete means both files parsed to EOF, including files with row errors. Bounds are extrema of possible last-row selections, not a continuous set of possible values. They require only minima and maxima, even for many duplicates. Storage scales with input size and output is sorted by key. Use files that fit memory. The Python CSV field size limit applies.

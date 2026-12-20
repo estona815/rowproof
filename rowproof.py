@@ -6,13 +6,41 @@ import re
 from collections import defaultdict
 
 
+def checked_lines(stream):
+    """Reject ambiguous bare quotes even on Python versions accepting them."""
+    quoted = False
+    for line in stream:
+        if "\x00" in line:
+            raise csv.Error("NUL byte")
+        at_start = True
+        chars = iter(line)
+        for char in chars:
+            if quoted:
+                if char != '"':
+                    continue
+                char = next(chars, None)
+                if char == '"':
+                    continue
+                quoted = False
+                if char is None:
+                    break
+                if char not in ",\r\n":
+                    raise csv.Error("unexpected character after closing quote")
+            elif char == '"':
+                if not at_start:
+                    raise csv.Error("quote inside unquoted field")
+                quoted = True
+            at_start = char == ","
+        yield line
+
+
 def read(path):
     rows = defaultdict(list)
     issues = []
     start = 1
     try:
         with open(path, encoding="utf-8-sig", newline="") as stream:
-            reader = csv.reader(stream, strict=True)
+            reader = csv.reader(checked_lines(stream), strict=True)
             if next(reader, None) != ["sku", "quantity"]:
                 return rows, ["expected header sku,quantity"], False
             while True:
