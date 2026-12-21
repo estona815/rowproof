@@ -1,6 +1,6 @@
 # RowProof · Code Olympics Winter 2026 · Precision
 
-Two warehouses report 14 units each. Would you sign off?
+Both files report 14 units of SKU A. A last-row importer can turn that agreement into six different discrepancies just by reordering the records. Would you sign off?
 
 Run the included example with Python 3.9+ (standard library only).
 
@@ -15,6 +15,17 @@ The sample deliberately exits 2. Read items A, B and C in the JSON.
 ## Reproduce
 
     python3 -B -m unittest -v
+
+### Verify the counterexample by hand
+
+Pick any system row for A to be last, then pick the last physical row. Each cell below is the resulting adjustment in units, physical minus system.
+
+| Last physical row | System 2 | System 5 | System 7 |
+| --- | ---: | ---: | ---: |
+| 3 | +1 | −2 | −4 |
+| 11 | +9 | +6 | +4 |
+
+None of the six choices gives zero. The reported bounds contain zero, which is why the program never uses the interval alone to certify a match. Swap the last two A rows in either file and rerun. Source locations change while the bounds and the decision to hold A stay the same.
 
 Run the source directly with the same arguments as the build. The build is a zip containing rowproof.py as __main__.py.
 
